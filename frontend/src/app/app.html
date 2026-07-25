@@ -1,0 +1,109 @@
+<div class="chat-container">
+  <div class="chat-layout">
+    <!-- Sidebar -->
+    <div class="chat-sidebar">
+      <div class="sidebar-header">
+        <button class="new-chat-btn" (click)="startNewConversation()" [disabled]="isLoading()">
+          <span class="btn-icon">+</span> محادثة جديدة
+        </button>
+      </div>
+      <div class="sidebar-body">
+        @if (isListLoading()) {
+          <div class="list-spinner">جاري تحميل القائمة...</div>
+        } @else {
+          <div class="conversations-list">
+            @for (convo of conversations(); track convo.id) {
+              <div 
+                class="conversation-item" 
+                [class.active]="convo.id === currentConversationId()"
+                (click)="selectConversation(convo.id)"
+              >
+                <div class="item-title">
+                  💬 {{ convo.title }}
+                </div>
+                <button 
+                  class="delete-item-btn" 
+                  title="حذف المحادثة" 
+                  (click)="deleteConversation(convo.id, $event)"
+                >
+                  🗑️
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Main Chat Card -->
+    <div class="chat-card">
+      <!-- Header -->
+      <div class="chat-header">
+        <div class="header-info">
+          <div class="bot-avatar">
+            <span class="avatar-icon">✈️</span>
+            <span class="online-indicator"></span>
+          </div>
+          <div class="header-text">
+            <h1>{{ currentConversationTitle() }}</h1>
+            <p>مساعدك الشخصي لتخطيط السفر والرحلات</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          @if (messages().length > 1) {
+            <button class="action-btn regenerate-btn" title="إعادة توليد الرد" (click)="regenerateResponse()" [disabled]="isLoading()">
+              🔄
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Chat Body -->
+      <div class="chat-body" id="chat-body">
+        @for (msg of messages(); track $index) {
+          <div class="message-wrapper" [class.user-wrapper]="msg.role === 'user'" [class.bot-wrapper]="msg.role !== 'user'">
+            <div class="message-bubble" [class.user-bubble]="msg.role === 'user'" [class.bot-bubble]="msg.role !== 'user'">
+              <div class="message-content">
+                <p class="text-content">{{ msg.content }}</p>
+              </div>
+              <div class="message-time">
+                {{ msg.role === 'user' ? 'أنت' : 'المرشد السياحي' }}
+              </div>
+            </div>
+          </div>
+        }
+
+        @if (isLoading() && messages().length % 2 !== 0) {
+          <div class="message-wrapper bot-wrapper">
+            <div class="message-bubble bot-bubble loading-bubble">
+              <div class="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Chat Footer / Input -->
+      <div class="chat-footer">
+        <form (ngSubmit)="sendMessage()" class="input-form">
+          <input 
+            type="text" 
+            [ngModel]="userInput()"
+            (ngModelChange)="userInput.set($event)"
+            name="userInput"
+            placeholder="اكتب رسالتك هنا... (مثال: خطة سياحية لزيارة دبي في 4 أيام)" 
+            class="chat-input"
+            [disabled]="isLoading() || !currentConversationId()"
+            autocomplete="off"
+          />
+          <button type="submit" class="send-btn" [disabled]="!userInput().trim() || isLoading() || !currentConversationId()">
+            <span class="send-icon">➔</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
